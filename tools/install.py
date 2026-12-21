@@ -2,7 +2,9 @@
 
 Supports Antigravity, Claude Code, OpenAI Codex, the shared ``.agents/skills``
 convention, DeepSeek/Hermes (via ``hermes`` preset or ``--target``), and any
-custom skills directory. Uses only the Python 3.10+ standard library.
+custom skills directory. Also exposes ``--doctor PATH`` to audit an existing
+repository against the blueprint (see ``tools/doctor.py``). Uses only the
+Python 3.10+ standard library.
 """
 
 from __future__ import annotations
@@ -16,9 +18,17 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable
 
+try:  # Imported as ``tools.install`` (tests / library use).
+    from . import doctor
+except ImportError:  # Executed as ``python tools/install.py``.
+    import doctor  # type: ignore[no-redef]
+
 SKILL_NAME = "github-project-blueprint"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_FILES: tuple[str, ...] = ("SKILL.md", "templates")
+#: Installed alongside SKILL.md so agents can run the doctor/bootstrap tools
+#: and read the guides directly from the skill directory.
+DEFAULT_FILES: tuple[str, ...] = ("SKILL.md", "templates", "tools", "docs")
+_COPY_IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc")
 
 
 @dataclass(frozen=True)
@@ -66,7 +76,7 @@ def _install_copy(source_root: Path, destination: Path, items: Iterable[str]) ->
         dst = destination / item
         _remove_existing(dst)
         if src.is_dir():
-            shutil.copytree(src, dst)
+            shutil.copytree(src, dst, ignore=_COPY_IGNORE)
         else:
             shutil.copy2(src, dst)
 
@@ -229,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-templates",
         action="store_true",
-        help="Install only SKILL.md without the templates/ directory.",
+        help="Install only SKILL.md (without templates/, tools/ and docs/).",
     )
     parser.add_argument(
         "--dry-run",
@@ -246,6 +256,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Emit machine-readable JSON output.",
     )
+    doctor_group = parser.add_argument_group(
+        "doctor mode",
+        "Audit an existing repository instead of installing the skill.",
+    )
+    doctor_group.add_argument(
+        "--doctor",
+        nargs="?",
+        const=Path("."),
+        type=Path,
+        metavar="PATH",
+        help="Check PATH (default: current directory) against the blueprint.",
+    )
+    doctor.add_doctor_options(doctor_group)
     return parser
 
 
@@ -253,6 +276,29 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.doctor is not None:
+        try:
+            payload = doctor.run_doctor(
+                args.doctor,
+                fix=args.fix,
+                dry_run=args.dry_run,
+                strict=args.strict,
+                release=args.release,
+                owner=args.owner,
+                repo_name=args.repo_name,
+                project_name=args.project_name,
+            )
+        except NotADirectoryError as exc:
+            if args.json:
+                print(json.dumps({"error": str(exc)}, indent=2))
+            else:
+                print(f"error: {exc}", file=sys.stderr)
+            return 2
+        return doctor.emit(payload, as_json=args.json)
+
+    if args.fix or args.strict or args.release:
+        parser.error("--fix/--strict/--release require --doctor")
 
     if args.list:
         presets = default_ide_paths()

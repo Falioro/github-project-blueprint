@@ -34,6 +34,14 @@ UNVERIFIED_MARKERS: tuple[str, ...] = (
 )
 
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+# Markers quoted as `code` (or in fenced blocks) document the syntax itself and are ignored.
+FENCE_RE = re.compile(r"^(```|~~~).*?^\1", re.MULTILINE | re.DOTALL)
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+
+def strip_code(text: str) -> str:
+    """Remove fenced code blocks and inline code spans from Markdown text."""
+    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
 
 
 def tracked_files() -> list[Path]:
@@ -50,11 +58,15 @@ def tracked_files() -> list[Path]:
 
 
 def markdown_docs() -> list[Path]:
-    """Return root Markdown files (excluding SKILL.md release marker examples) and docs/*.md."""
+    """Return root Markdown files and docs/**/*.md (SKILL.md is skipped by the marker check)."""
     docs = sorted(REPO_ROOT.glob("*.md"))
     docs_dir = REPO_ROOT / "docs"
     if docs_dir.is_dir():
-        docs.extend(sorted(docs_dir.glob("*.md")))
+        docs.extend(sorted(docs_dir.rglob("*.md")))
+    examples_dir = REPO_ROOT / "examples"
+    if examples_dir.is_dir():
+        # Only the walkthrough; examples/before is intentionally non-compliant.
+        docs.extend(sorted(examples_dir.glob("*.md")))
     return docs
 
 
@@ -81,7 +93,7 @@ class TestRepositoryIntegrity(unittest.TestCase):
     def test_relative_markdown_links_exist(self) -> None:
         broken: list[str] = []
         for doc in markdown_docs():
-            text = doc.read_text(encoding="utf-8")
+            text = strip_code(doc.read_text(encoding="utf-8"))
             for raw_target in LINK_RE.findall(text):
                 target = raw_target.strip().split()[0]
                 if target.startswith(("http://", "https://", "mailto:", "#")):
@@ -104,7 +116,7 @@ class TestRepositoryIntegrity(unittest.TestCase):
             if doc.name == "SKILL.md":
                 # SKILL.md documents the marker syntax itself as part of the rule.
                 continue
-            text = doc.read_text(encoding="utf-8").lower()
+            text = strip_code(doc.read_text(encoding="utf-8")).lower()
             for marker in UNVERIFIED_MARKERS:
                 if marker in text:
                     offenders.append(f"{doc.relative_to(REPO_ROOT)}: {marker}")

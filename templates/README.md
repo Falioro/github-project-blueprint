@@ -38,3 +38,11 @@ git clone https://github.com/<OWNER>/<REPO>.git
 cd <REPO>
 python -W error::ResourceWarning -m unittest discover -s tests -v
 ```
+
+## Contributing & Security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+Released under the [MIT License](LICENSE).

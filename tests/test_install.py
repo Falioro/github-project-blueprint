@@ -61,6 +61,11 @@ class TestInstaller(unittest.TestCase):
             self.assertEqual(res_full.status, "installed")
             self.assertTrue((dest_full / "SKILL.md").is_file())
             self.assertTrue((dest_full / "templates" / "test_repo_integrity.py").is_file())
+            self.assertTrue((dest_full / "templates" / ".github" / "PULL_REQUEST_TEMPLATE.md").is_file())
+            self.assertTrue((dest_full / "tools" / "doctor.py").is_file())
+            self.assertTrue((dest_full / "tools" / "bootstrap_github.py").is_file())
+            self.assertTrue((dest_full / "docs" / "branching.md").is_file())
+            self.assertTrue((dest_full / "docs" / "troubleshooting.md").is_file())
 
             dest_min = Path(tmp) / "min" / install.SKILL_NAME
             res_min = install.install_to_target(
@@ -69,6 +74,8 @@ class TestInstaller(unittest.TestCase):
             self.assertEqual(res_min.status, "installed")
             self.assertTrue((dest_min / "SKILL.md").is_file())
             self.assertFalse((dest_min / "templates").exists())
+            self.assertFalse((dest_min / "tools").exists())
+            self.assertFalse((dest_min / "docs").exists())
 
     def test_install_dry_run_makes_no_changes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,6 +101,15 @@ class TestInstaller(unittest.TestCase):
             payload = json.loads(buf2.getvalue())
             self.assertTrue(payload["dry_run"])
             self.assertEqual(payload["results"][0]["status"], "planned")
+
+    def test_cli_doctor_mode_json(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = install.main(["--doctor", str(REPO_ROOT), "--strict", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertEqual(payload["summary"]["fail"], 0)
+        self.assertEqual(payload["summary"]["warn"], 0)
 
 
 if __name__ == "__main__":

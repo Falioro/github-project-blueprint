@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local config
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Local / proprietary artifacts (never commit)
+*.rom
+*.3ds
+*.cia
+*.bin
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

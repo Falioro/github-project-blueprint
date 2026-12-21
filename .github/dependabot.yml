@@ -1,0 +1,25 @@
+# Dependabot version updates.
+# Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  # Keeps actions/checkout, actions/setup-python, ... up to date.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Uncomment ONLY if the repository has a requirements.txt / pyproject.toml.
+  # Without a manifest, Dependabot fails with "dependency_file_not_found".
+  # - package-ecosystem: "pip"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   labels: ["dependencies"]
+  #   commit-message:
+  #     prefix: "chore"

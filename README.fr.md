@@ -7,15 +7,17 @@
 
 > **Langue :** [English](README.md) | Français
 
-**Agent Skill** portable (`SKILL.md`) pour initialiser, structurer, sécuriser et publier des dépôts GitHub — accompagné de templates réutilisables et d'un installateur multi-IDE (stdlib Python uniquement).
+**Agent Skill** portable (`SKILL.md`) pour initialiser, structurer, sécuriser, auditer et publier des dépôts GitHub — accompagné d'un pack collaboration, d'un installateur multi-IDE (`--doctor`), d'un bootstrap `gh` en dry-run par défaut, d'un exemple avant/après et de guides opérationnels (stdlib Python 3.10+ uniquement).
 
 ## Résumé
 
 | Champ | Valeur |
 | :--- | :--- |
 | Format | Open Agent Skills (`SKILL.md` avec frontmatter YAML) |
-| Installateur | `tools/install.py` (stdlib Python 3.10+, `--json` & `--help`) |
-| Templates | `templates/` (workflow CI, test d'intégrité, README bilingues, docs) |
+| Installateur & Doctor | `tools/install.py` & `tools/doctor.py` (stdlib uniquement, `--json` & `--help`) |
+| Bootstrap GitHub | `tools/bootstrap_github.py` (wrapper `gh` optionnel, dry-run par défaut) |
+| Templates | `templates/` (CI, test d'intégrité, PR/issues, `CODEOWNERS`, Dependabot, `SECURITY.md`, README bilingues, `LICENSE`, `gitignore`) |
+| Guides & Exemple | `docs/branching.md`, `docs/troubleshooting.md`, `examples/` |
 | Licence | MIT |
 
 ## Compatibilité IDE / Agents
@@ -35,21 +37,33 @@
 | Composant | Statut | Notes |
 | :--- | :---: | :--- |
 | `SKILL.md` | ✅ | Définition originale du skill |
-| `tools/install.py` | ✅ | Installateur multi-IDE copie/symlink avec `--json`, `--dry-run`, `--list` |
-| `templates/` | ✅ | Workflow CI, `test_repo_integrity.py`, README bilingues, CHANGELOG, CONTRIBUTING |
-| Tests unitaires hors ligne | ✅ | `tests/test_install.py` & `tests/test_repo_integrity.py` |
+| `tools/install.py` | ✅ | Installateur multi-IDE copie/symlink + `--doctor`, `--json`, `--dry-run`, `--list` |
+| `tools/doctor.py` | ✅ | Audit de dépôt existant et création sans écrasement via `--fix` |
+| `tools/bootstrap_github.py` | ✅ | Configuration `gh` optionnelle (réglages, topics, labels, sécurité, protection), dry-run d'abord |
+| Pack collaboration | ✅ | Template PR, formulaires d'issues, `CODEOWNERS`, `dependabot.yml`, `SECURITY.md`, `LICENSE`, `gitignore` |
+| Exemple avant/après | ✅ | `examples/` (`tiny-hexdump` : `7/10/4` → `27/0/0`) |
+| Guides | ✅ | `docs/branching.md` & `docs/troubleshooting.md` |
+| Tests unitaires hors ligne | ✅ | `tests/test_install.py`, `tests/test_doctor.py`, `tests/test_bootstrap_github.py`, `tests/test_repo_integrity.py` |
 | CI multi-OS | ✅ | `ubuntu-latest` & `windows-latest` × Python `3.10..3.13` |
 
-## Outils & Templates
+## Outils, Templates & Docs
 
 | Chemin | Rôle |
 | :--- | :--- |
 | [`SKILL.md`](SKILL.md) | Instructions principales du skill |
-| [`tools/install.py`](tools/install.py) | Module importable et CLI d'installation multi-IDE |
+| [`tools/install.py`](tools/install.py) | Installateur multi-IDE (expose aussi `--doctor PATH`) |
+| [`tools/doctor.py`](tools/doctor.py) | Diagnostic de dépôt existant avec `--fix` non destructif |
+| [`tools/bootstrap_github.py`](tools/bootstrap_github.py) | Configuration GitHub optionnelle via `gh` (dry-run par défaut) |
 | [`templates/.github/workflows/test.yml`](templates/.github/workflows/test.yml) | Template de workflow GitHub Actions multi-OS |
 | [`templates/test_repo_integrity.py`](templates/test_repo_integrity.py) | Garde-fou extensions interdites, liens relatifs et marqueurs de release |
-| [`templates/README.md`](templates/README.md) / [`templates/README.fr.md`](templates/README.fr.md) | Templates de README bilingues |
-| [`templates/CHANGELOG.md`](templates/CHANGELOG.md) / [`templates/CONTRIBUTING.md`](templates/CONTRIBUTING.md) | Templates de documentation standard |
+| [`templates/.github/PULL_REQUEST_TEMPLATE.md`](templates/.github/PULL_REQUEST_TEMPLATE.md) | Template PR avec checklist de vérification et hygiène |
+| [`templates/.github/ISSUE_TEMPLATE/`](templates/.github/ISSUE_TEMPLATE/) | Formulaires YAML bug/feature + `config.yml` |
+| [`templates/.github/CODEOWNERS`](templates/.github/CODEOWNERS) | Assignation automatique des relecteurs PR |
+| [`templates/.github/dependabot.yml`](templates/.github/dependabot.yml) | Mises à jour hebdomadaires `github-actions` (bloc `pip` optionnel) |
+| [`templates/SECURITY.md`](templates/SECURITY.md) | Politique de signalement privé des vulnérabilités |
+| [`examples/`](examples/README.md) | Exemple complet avant/après (`tiny-hexdump`) |
+| [`docs/branching.md`](docs/branching.md) | Stratégies de branches trunk-based vs release |
+| [`docs/troubleshooting.md`](docs/troubleshooting.md) | Dépannage Windows, doctor, `gh` et CI |
 
 ## Démarrage rapide
 
@@ -59,12 +73,17 @@ cd github-project-blueprint
 python tools/install.py --detected
 ```
 
-Options utiles :
+Auditer un dépôt existant (et prévisualiser les fichiers manquants) :
 
 ```bash
-python tools/install.py --list
-python tools/install.py --ide antigravity --ide claude --ide codex --link
-python tools/install.py --target /chemin/vers/skills --copy --json
+python tools/install.py --doctor /chemin/vers/depot
+python tools/install.py --doctor /chemin/vers/depot --fix --dry-run
+```
+
+Prévisualiser la configuration GitHub optionnelle via `gh` (rien n'est exécuté sans `--apply`) :
+
+```bash
+python tools/bootstrap_github.py --repo OWNER/REPO --topic python --protect
 ```
 
 ## Vérification
@@ -75,6 +94,10 @@ python -W error::ResourceWarning -m unittest discover -s tests -v
 ```
 
 Définis `BLUEPRINT_RELEASE_CHECK=1` pour rejeter aussi les marqueurs non vérifiés dans la documentation Markdown.
+
+## Contribution & sécurité
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) et [SECURITY.md](SECURITY.md).
 
 ## Licence
 
