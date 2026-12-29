@@ -39,11 +39,12 @@
 | `SKILL.md` | ✅ | Définition originale du skill |
 | `tools/install.py` | ✅ | Installateur multi-IDE copie/symlink + `--doctor`, `--json`, `--dry-run`, `--list` |
 | `tools/doctor.py` | ✅ | Audit de dépôt existant et création sans écrasement via `--fix` |
+| `tools/fleet.py` | ✅ | Audit multi-dépôts (`fleet`) et génération/injection de tableau de bord profil README (`--json`, `--inject`) |
 | `tools/bootstrap_github.py` | ✅ | Configuration `gh` optionnelle (réglages, topics, labels, sécurité, protection), dry-run d'abord |
 | Pack collaboration | ✅ | Template PR, formulaires d'issues, `CODEOWNERS`, `dependabot.yml`, `SECURITY.md`, `LICENSE`, `gitignore` |
 | Exemple avant/après | ✅ | `examples/` (`tiny-hexdump` : `7/10/4` → `27/0/0`) |
 | Guides | ✅ | `docs/branching.md` & `docs/troubleshooting.md` |
-| Tests unitaires hors ligne | ✅ | `tests/test_install.py`, `tests/test_doctor.py`, `tests/test_bootstrap_github.py`, `tests/test_repo_integrity.py` |
+| Tests unitaires hors ligne | ✅ | `tests/test_install.py`, `tests/test_doctor.py`, `tests/test_fleet.py`, `tests/test_bootstrap_github.py`, `tests/test_repo_integrity.py` |
 | CI multi-OS | ✅ | `ubuntu-latest` & `windows-latest` × Python `3.10..3.13` |
 
 ## Outils, Templates & Docs
@@ -53,6 +54,7 @@
 | [`SKILL.md`](SKILL.md) | Instructions principales du skill |
 | [`tools/install.py`](tools/install.py) | Installateur multi-IDE (expose aussi `--doctor PATH`) |
 | [`tools/doctor.py`](tools/doctor.py) | Diagnostic de dépôt existant avec `--fix` non destructif |
+| [`tools/fleet.py`](tools/fleet.py) | Audit multi-dépôts et générateur/injecteur de tableau de bord Markdown (`--json`) |
 | [`tools/bootstrap_github.py`](tools/bootstrap_github.py) | Configuration GitHub optionnelle via `gh` (dry-run par défaut) |
 | [`templates/.github/workflows/test.yml`](templates/.github/workflows/test.yml) | Template de workflow GitHub Actions multi-OS |
 | [`templates/test_repo_integrity.py`](templates/test_repo_integrity.py) | Garde-fou extensions interdites, liens relatifs et marqueurs de release |

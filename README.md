@@ -39,11 +39,12 @@ Portable **Agent Skill** (`SKILL.md`) for initializing, structuring, hardening, 
 | `SKILL.md` | ✅ | Verbatim Agent Skill definition |
 | `tools/install.py` | ✅ | Multi-IDE copy/symlink installer + `--doctor`, `--json`, `--dry-run`, `--list` |
 | `tools/doctor.py` | ✅ | Audits existing repos and safely scaffolds missing files with `--fix` |
+| `tools/fleet.py` | ✅ | Multi-repo fleet auditor & profile README progress dashboard generator (`--json`, `--inject`) |
 | `tools/bootstrap_github.py` | ✅ | Optional `gh` setup (settings, topics, labels, security, branch protection), dry-run first |
 | Collaboration template pack | ✅ | PR template, issue forms, `CODEOWNERS`, `dependabot.yml`, `SECURITY.md`, `LICENSE`, `gitignore` |
 | Before/after example | ✅ | `examples/` (`tiny-hexdump`: `7/10/4` → `27/0/0`) |
 | Guides | ✅ | `docs/branching.md` & `docs/troubleshooting.md` |
-| Offline unit tests | ✅ | `tests/test_install.py`, `tests/test_doctor.py`, `tests/test_bootstrap_github.py`, `tests/test_repo_integrity.py` |
+| Offline unit tests | ✅ | `tests/test_install.py`, `tests/test_doctor.py`, `tests/test_fleet.py`, `tests/test_bootstrap_github.py`, `tests/test_repo_integrity.py` |
 | Multi-OS CI | ✅ | `ubuntu-latest` & `windows-latest` × Python `3.10..3.13` |
 
 ## Tools, Templates & Docs
@@ -53,6 +54,7 @@ Portable **Agent Skill** (`SKILL.md`) for initializing, structuring, hardening, 
 | [`SKILL.md`](SKILL.md) | Core Agent Skill instructions |
 | [`tools/install.py`](tools/install.py) | Multi-IDE installer (also exposes `--doctor PATH`) |
 | [`tools/doctor.py`](tools/doctor.py) | Repository health checker with non-destructive `--fix` |
+| [`tools/fleet.py`](tools/fleet.py) | Multi-repository fleet auditor & Markdown dashboard injector (`--json`) |
 | [`tools/bootstrap_github.py`](tools/bootstrap_github.py) | Optional GitHub-side setup via `gh` (dry-run by default) |
 | [`templates/.github/workflows/test.yml`](templates/.github/workflows/test.yml) | Multi-OS GitHub Actions workflow template |
 | [`templates/test_repo_integrity.py`](templates/test_repo_integrity.py) | Tracked-extension, relative-link, and release-marker guard |
